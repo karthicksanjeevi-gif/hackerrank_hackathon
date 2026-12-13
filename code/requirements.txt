@@ -1,0 +1,9 @@
+"""Requirements for HackerRank Orchestrate December 2026."""
+
+# Core runtime works with Python 3.11+ standard library (sqlite3, csv, json, urllib)
+# Optional packages below enhance multimodal inspection and testing:
+# pandas>=2.2.0
+# pydantic>=2.6.0
+# pillow>=10.2.0
+# google-genai>=1.0.0
+# pytest>=8.0.0

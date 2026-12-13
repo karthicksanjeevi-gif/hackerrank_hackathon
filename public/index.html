@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campaign Optimization Agent – HackerRank Orchestrate Dec 2026</title>
+  <meta name="description" content="Are the Campaigns Working? AI-powered budget allocation, creative review, and evaluation workbench" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: #F8FAFC; color: #0F172A; }
+    .font-mono, code, pre { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-slate-50 text-slate-900">
+
+  <!-- Sidebar Navigation -->
+  <aside class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between">
+    <div>
+      <div class="px-5 py-5 border-b border-slate-200">
+        <span class="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">Are the Campaigns Working?</span>
+        <p class="text-xs text-slate-500 mt-1">Campaign Budget &amp; Creative Agent</p>
+      </div>
+      <nav class="p-3 space-y-1">
+        <button data-tab="overview" class="nav-btn w-full text-left px-3 py-2 text-sm font-medium rounded-md bg-slate-900 text-white whitespace-nowrap">Overview &amp; Manifest</button>
+        <button data-tab="explorer" class="nav-btn w-full text-left px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-100 whitespace-nowrap">Campaign Plan Explorer</button>
+        <button data-tab="evaluation" class="nav-btn w-full text-left px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-100 whitespace-nowrap">Evaluator &amp; Submission</button>
+      </nav>
+    </div>
+    <div class="p-4 border-t border-slate-200 text-xs text-slate-500 space-y-1">
+      <div id="sidebarSummary" class="tabular-nums">Loading dataset...</div>
+      <div>30 Campaigns · 8 SQLite DBs</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between gap-8">
+      <div class="text-sm text-slate-500 whitespace-nowrap">
+        <span>Orchestrate Dec 2026</span>
+        <span class="mx-2" aria-hidden="true">/</span>
+        <span id="breadcrumbTitle" class="font-medium text-slate-900">Overview &amp; Manifest</span>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="runSampleBtn" class="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 whitespace-nowrap">Run 37 Samples</button>
+        <button id="runFullBtn" class="px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 whitespace-nowrap">Run All 500 Requests</button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-8 max-w-6xl w-full space-y-8">
+      <div id="feedbackBanner" class="hidden border border-slate-200 bg-white rounded-md px-4 py-3 text-sm"></div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="bg-white border border-slate-200 rounded-md p-4">
+            <div class="text-xs text-slate-500">Scored Plans (output.csv)</div>
+            <div id="metricScored" class="text-2xl font-semibold mt-1 tabular-nums">—</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-4">
+            <div class="text-xs text-slate-500">Sample Plans</div>
+            <div id="metricSample" class="text-2xl font-semibold mt-1 tabular-nums">—</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-4">
+            <div class="text-xs text-slate-500">Campaign Briefs &amp; Media</div>
+            <div id="metricAssets" class="text-2xl font-semibold mt-1 tabular-nums">—</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-md p-4">
+            <div class="text-xs text-slate-500">Submission Bundles</div>
+            <div id="metricSubmission" class="text-2xl font-semibold mt-1 tabular-nums">—</div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-md overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-base font-semibold text-slate-900">Challenge Dataset &amp; Submission Files</h2>
+            <button id="refreshBtn" class="text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap">Refresh</button>
+          </div>
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-left text-xs font-medium text-slate-500">
+                <th class="px-6 py-3">Artifact</th>
+                <th class="px-6 py-3">Status</th>
+                <th class="px-6 py-3 text-right">Size / Count</th>
+              </tr>
+            </thead>
+            <tbody id="manifestBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: CAMPAIGN PLAN EXPLORER -->
+      <section id="tab-explorer" class="tab-panel hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-md p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
+              <button data-source="output" class="src-btn px-3 py-1.5 text-xs font-medium rounded bg-white text-slate-900 shadow-sm whitespace-nowrap">output.csv (500)</button>
+              <button data-source="sample" class="src-btn px-3 py-1.5 text-xs font-medium rounded text-slate-600 hover:text-slate-900 whitespace-nowrap">sample_predicted.csv (37)</button>
+            </div>
+            <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
+              <button data-obj="ALL" class="obj-btn px-3 py-1.5 text-xs font-medium rounded bg-white text-slate-900 shadow-sm whitespace-nowrap">All</button>
+              <button data-obj="cost_per_outcome" class="obj-btn px-3 py-1.5 text-xs font-medium rounded text-slate-600 hover:text-slate-900 whitespace-nowrap">CPA</button>
+              <button data-obj="net_value" class="obj-btn px-3 py-1.5 text-xs font-medium rounded text-slate-600 hover:text-slate-900 whitespace-nowrap">Net Value</button>
+              <button data-obj="max_confirmed_outcomes" class="obj-btn px-3 py-1.5 text-xs font-medium rounded text-slate-600 hover:text-slate-900 whitespace-nowrap">Max Outcomes</button>
+            </div>
+          </div>
+          <input id="caseSearch" type="search" placeholder="Search case_id, campaign_id, or rationale..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-md w-72 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 bg-white border border-slate-200 rounded-md overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 text-xs font-medium text-slate-500 flex justify-between">
+              <span>Requests</span>
+              <span id="caseCountLabel" class="tabular-nums">0 shown</span>
+            </div>
+            <div id="casesList" class="divide-y divide-slate-200 max-h-[600px] overflow-y-auto"></div>
+          </div>
+
+          <div class="lg:col-span-8 bg-white border border-slate-200 rounded-md p-6">
+            <div id="detailEmpty" class="text-sm text-slate-500 py-16 text-center">
+              Select a campaign request to inspect its allocations, metrics, creative recommendations, A/B comparisons, and evidence citations.
+            </div>
+            <div id="detailView" class="hidden space-y-6">
+              <div class="border-b border-slate-200 pb-4">
+                <div class="flex items-center justify-between gap-4">
+                  <h3 id="dCaseId" class="text-lg font-semibold font-mono text-slate-900"></h3>
+                  <span id="dBudgetSummary" class="text-xs font-mono text-slate-600 tabular-nums"></span>
+                </div>
+                <div id="dMeta" class="text-xs text-slate-500 mt-1"></div>
+                <p id="dQuestion" class="text-sm text-slate-700 mt-3 leading-relaxed"></p>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Recommended Budget Allocations</h4>
+                <div id="dAllocations" class="text-xs font-mono bg-slate-50 border border-slate-200 rounded-md p-3"></div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Rationale</h4>
+                <p id="dRationale" class="text-sm text-slate-800 leading-relaxed"></p>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Decision Metrics &amp; Secondary Limit Checks</h4>
+                <div class="overflow-x-auto border border-slate-200 rounded-md">
+                  <table class="w-full text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-left text-slate-500">
+                        <th class="px-3 py-2">Ad</th>
+                        <th class="px-3 py-2">Scope</th>
+                        <th class="px-3 py-2 text-right">Spend</th>
+                        <th class="px-3 py-2 text-right">Primary</th>
+                        <th class="px-3 py-2 text-right">Secondary</th>
+                        <th class="px-3 py-2">Limit Check</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dMetricsBody" class="divide-y divide-slate-200 font-mono"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Creative Recommendations</h4>
+                  <pre id="dCreative" class="text-xs bg-slate-50 border border-slate-200 rounded-md p-3 overflow-x-auto max-h-56 whitespace-pre-wrap"></pre>
+                </div>
+                <div>
+                  <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">A/B Comparisons</h4>
+                  <pre id="dComparisons" class="text-xs bg-slate-50 border border-slate-200 rounded-md p-3 overflow-x-auto max-h-56 whitespace-pre-wrap"></pre>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Evidence References</h4>
+                <div id="dRefs" class="text-xs space-y-1 max-h-48 overflow-y-auto border border-slate-200 rounded-md p-3 bg-slate-50"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EVALUATOR & SUBMISSION -->
+      <section id="tab-evaluation" class="tab-panel hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-md p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Agent Evaluator &amp; Submission Packaging</h2>
+              <p class="text-sm text-slate-500 mt-1">Run full Evidence/Reasoning/Decision evals across all 500 scored requests, benchmark the 37 sample requests, and package <code>code.zip</code> + <code>chat_transcript.zip</code>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="evalSampleBtn" class="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 whitespace-nowrap">Evaluate 37 Samples</button>
+              <button id="evalFullBtn" class="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 whitespace-nowrap">Evaluate 500 Cases</button>
+              <button id="testsBtn" class="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 whitespace-nowrap">Run Unit Tests</button>
+              <button id="packageBtn" class="px-3 py-2 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 whitespace-nowrap">Build Submission ZIPs</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 pt-2 text-xs">
+            <a href="/api/download/output.csv" class="font-medium text-slate-900 underline hover:text-slate-600">Download output.csv</a>
+            <a href="/api/download/code.zip" class="font-medium text-slate-900 underline hover:text-slate-600">Download code.zip</a>
+            <a href="/api/download/chat_transcript.zip" class="font-medium text-slate-900 underline hover:text-slate-600">Download chat_transcript.zip</a>
+            <a href="/api/download/evaluation.md" class="font-medium text-slate-900 underline hover:text-slate-600">Download evaluation.md</a>
+            <a href="/api/download/usage_report.md" class="font-medium text-slate-900 underline hover:text-slate-600">Download usage_report.md</a>
+          </div>
+          <pre id="evalConsole" class="bg-slate-950 text-slate-100 p-4 rounded-md text-xs overflow-x-auto max-h-96">Run an evaluation or test command to see verified JSON results.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let currentTab = 'overview';
+    let currentSource = 'output';
+    let currentObjective = 'ALL';
+    let allCases = [];
+    let selectedCaseId = null;
+
+    function showBanner(msg, isError = false) {
+      const el = document.getElementById('feedbackBanner');
+      el.textContent = msg;
+      el.className = isError
+        ? 'border border-red-300 bg-red-50 text-red-800 rounded-md px-4 py-3 text-sm'
+        : 'border border-emerald-300 bg-emerald-50 text-emerald-800 rounded-md px-4 py-3 text-sm';
+      el.classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'nav-btn w-full text-left px-3 py-2 text-sm font-medium rounded-md bg-slate-900 text-white whitespace-nowrap'
+          : 'nav-btn w-full text-left px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:bg-slate-100 whitespace-nowrap';
+      });
+      const titles = {
+        overview: 'Overview & Manifest',
+        explorer: 'Campaign Plan Explorer',
+        evaluation: 'Evaluator & Submission',
+      };
+      document.getElementById('breadcrumbTitle').textContent = titles[tab] || tab;
+      if (tab === 'explorer') loadCases();
+    }
+
+    async function refreshStatus() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      document.getElementById('metricScored').textContent = `${data.scoredRows} / 500`;
+      document.getElementById('metricSample').textContent = `${data.sampleRows} / 37`;
+      document.getElementById('metricAssets').textContent = `${data.briefCount} briefs · ${data.mediaCount} media`;
+      document.getElementById('metricSubmission').textContent = (data.hasCodeZip && data.hasChatZip) ? 'Ready' : 'Pending';
+      document.getElementById('sidebarSummary').textContent = `${data.scoredRows}/500 scored · ${data.sampleRows}/37 sample`;
+
+      document.getElementById('manifestBody').innerHTML = (data.manifest || []).map((m) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-6 py-2.5 font-mono text-xs text-slate-900">${m.path}</td>
+          <td class="px-6 py-2.5 text-xs font-medium ${m.exists ? 'text-emerald-700' : 'text-amber-700'}">${m.exists ? 'Present' : 'Missing'}</td>
+          <td class="px-6 py-2.5 text-xs text-slate-500 text-right tabular-nums">${m.details || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadCases() {
+      const res = await fetch(`/api/cases?source=${encodeURIComponent(currentSource)}`);
+      const data = await res.json();
+      allCases = data.cases || [];
+      renderCases();
+    }
+
+    function renderCases() {
+      const q = document.getElementById('caseSearch').value.trim().toLowerCase();
+      const filtered = allCases.filter((c) => {
+        if (currentObjective !== 'ALL' && c.objective !== currentObjective) return false;
+        if (!q) return true;
+        return (
+          c.case_id.toLowerCase().includes(q) ||
+          c.campaign_id.toLowerCase().includes(q) ||
+          c.rationale.toLowerCase().includes(q)
+        );
+      });
+      document.getElementById('caseCountLabel').textContent = `${filtered.length} shown`;
+      const list = document.getElementById('casesList');
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="p-6 text-xs text-slate-500 text-center">No cases match filter.</div>';
+        return;
+      }
+      list.innerHTML = filtered.slice(0, 250).map((c) => {
+        const active = c.case_id === selectedCaseId;
+        const funded = c.allocations.reduce((acc, a) => acc + Number(a.allocation_usd || 0), 0);
+        return `
+          <button data-case="${c.case_id}" class="case-btn w-full text-left px-4 py-3 flex items-center justify-between hover:bg-slate-50 ${active ? 'bg-slate-100' : ''}">
+            <div>
+              <div class="text-xs font-mono font-semibold text-slate-900">${c.case_id} · ${c.campaign_id}</div>
+              <div class="text-xs text-slate-500">${c.objective}</div>
+            </div>
+            <div class="text-right text-xs font-mono tabular-nums">
+              <div class="text-slate-900">$${funded}</div>
+              <div class="text-slate-500">unalloc $${c.unallocated_budget_usd}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      list.querySelectorAll('.case-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectCase(btn.dataset.case));
+      });
+    }
+
+    function selectCase(caseId) {
+      selectedCaseId = caseId;
+      renderCases();
+      const c = allCases.find((x) => x.case_id === caseId);
+      if (!c) return;
+      document.getElementById('detailEmpty').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+      document.getElementById('dCaseId').textContent = `${c.case_id} · ${c.campaign_id}`;
+      const allocSum = c.allocations.reduce((acc, a) => acc + Number(a.allocation_usd || 0), 0);
+      document.getElementById('dBudgetSummary').textContent = `Budget $${c.budget_usd} · Allocated $${allocSum} · Unallocated $${c.unallocated_budget_usd}`;
+      document.getElementById('dMeta').textContent = `Objective: ${c.objective} · Cutoff as_of: ${c.as_of} · Deadline: ${c.decision_deadline}`;
+      document.getElementById('dQuestion').textContent = c.question;
+      document.getElementById('dRationale').textContent = c.rationale;
+
+      document.getElementById('dAllocations').textContent = c.allocations.length
+        ? c.allocations.map((a) => `${a.ad_variant_id} @ ${a.scope.scope_id}: $${a.allocation_usd}`).join('  |  ')
+        : 'No funds allocated ($0 allocated).';
+
+      document.getElementById('dMetricsBody').innerHTML = c.decision_metrics.map((m) => {
+        const p = m.primary || {};
+        const s = m.secondary || {};
+        const passText = s.meets_limit === true ? 'PASS' : (s.meets_limit === false ? 'FAIL' : 'PENDING');
+        const passCls = s.meets_limit === true ? 'text-emerald-700' : (s.meets_limit === false ? 'text-red-700' : 'text-amber-700');
+        return `
+          <tr>
+            <td class="px-3 py-2">${m.ad_variant_id}</td>
+            <td class="px-3 py-2">${(m.scope || {}).scope_id || ''}</td>
+            <td class="px-3 py-2 text-right">$${m.spend_usd ?? '—'}</td>
+            <td class="px-3 py-2 text-right">${p.value ?? 'pending'} (${p.status})</td>
+            <td class="px-3 py-2 text-right">${s.value !== null && s.value !== undefined ? s.value + '%' : 'pending'}</td>
+            <td class="px-3 py-2 font-semibold ${passCls}">${passText}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" class="px-3 py-4 text-center text-slate-500">No metrics logged</td></tr>';
+
+      document.getElementById('dCreative').textContent = c.creative_recommendations.length
+        ? JSON.stringify(c.creative_recommendations, null, 2)
+        : '[]';
+      document.getElementById('dComparisons').textContent = c.comparisons.length
+        ? JSON.stringify(c.comparisons, null, 2)
+        : '[]';
+      document.getElementById('dRefs').innerHTML = c.evidence_refs.map((r) => `
+        <div><span class="font-mono font-semibold text-slate-900">${r.source_id}</span>: <span class="text-slate-600">${r.detail}</span></div>
+      `).join('') || 'No citations.';
+    }
+
+    async function triggerRun(sample) {
+      showBanner(sample ? 'Running agent on 37 sample requests...' : 'Running agent on all 500 scored requests...');
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sample }),
+      });
+      const data = await res.json();
+      if (data.ok) showBanner(data.stdout.trim());
+      else showBanner(data.stderr || 'Execution failed.', true);
+      await refreshStatus();
+      if (currentTab === 'explorer') await loadCases();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('.src-btn').forEach((b) => b.addEventListener('click', () => {
+      currentSource = b.dataset.source;
+      document.querySelectorAll('.src-btn').forEach((x) => {
+        x.className = x.dataset.source === currentSource
+          ? 'src-btn px-3 py-1.5 text-xs font-medium rounded bg-white text-slate-900 shadow-sm whitespace-nowrap'
+          : 'src-btn px-3 py-1.5 text-xs font-medium rounded text-slate-600 hover:text-slate-900 whitespace-nowrap';
+      });
+      loadCases();
+    }));
+    document.querySelectorAll('.obj-btn').forEach((b) => b.addEventListener('click', () => {
+      currentObjective = b.dataset.obj;
+      document.querySelectorAll('.obj-btn').forEach((x) => {
+        x.className = x.dataset.obj === currentObjective
+          ? 'obj-btn px-3 py-1.5 text-xs font-medium rounded bg-white text-slate-900 shadow-sm whitespace-nowrap'
+          : 'obj-btn px-3 py-1.5 text-xs font-medium rounded text-slate-600 hover:text-slate-900 whitespace-nowrap';
+      });
+      renderCases();
+    }));
+    document.getElementById('caseSearch').addEventListener('input', renderCases);
+    document.getElementById('refreshBtn').addEventListener('click', refreshStatus);
+    document.getElementById('runSampleBtn').addEventListener('click', () => triggerRun(true));
+    document.getElementById('runFullBtn').addEventListener('click', () => triggerRun(false));
+
+    document.getElementById('evalSampleBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sample: true }),
+      });
+      const data = await res.json();
+      document.getElementById('evalConsole').textContent = data.stdout || data.stderr || JSON.stringify(data, null, 2);
+    });
+
+    document.getElementById('evalFullBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sample: false }),
+      });
+      const data = await res.json();
+      document.getElementById('evalConsole').textContent = data.stdout || data.stderr || JSON.stringify(data, null, 2);
+      await refreshStatus();
+    });
+
+    document.getElementById('testsBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/tests', { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('evalConsole').textContent = `${data.stdout || ''}\n${data.stderr || ''}`.trim();
+    });
+
+    document.getElementById('packageBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/package', { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('evalConsole').textContent = data.stdout || data.stderr || '';
+      if (data.ok) showBanner('Created code.zip and chat_transcript.zip cleanly.');
+      await refreshStatus();
+    });
+
+    refreshStatus();
+  </script>
+</body>
+</html>

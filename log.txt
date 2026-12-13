@@ -1,0 +1,19 @@
+## [2026-12-13T12:25:55Z] SESSION START
+tool=ai-studio-build
+model=gemini-4-hydrogen
+Repo Root: /app/applet
+Branch: main
+Worktree: main
+
+## [2026-12-13T12:25:55Z] Built December 2026 Campaign Agent and Evaluator
+User Prompt:
+Build an AI agent and evaluator for HackerRank Orchestrate December 2026 (Are the Campaigns Working?).
+Agent Response Summary:
+Implemented SQLite evidence tools, campaign brief retrieval, creative/video segment inspection, budget optimization, Gemini synthesis client, 500-case evaluator, and submission packaging.
+Actions:
+- Created code/tools/brief_tool.py, evidence_tool.py, creative_tool.py
+- Created code/agents/evidence_agent.py, budget_planner.py, comparison_and_creative_agent.py, llm_client.py, campaign_agent.py
+- Created code/main.py, code/evaluation/evaluate.py, and code/package_submission.py
+Context:
+tool=ai-studio-build
+model=gemini-4-hydrogen
